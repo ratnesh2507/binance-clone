@@ -12,7 +12,7 @@ import { api } from "./lib/api";
 import { useAuthStore } from "./store/useAuthStore";
 import "./index.css";
 
-export function App() {
+export default function App() {
   const { setUser, setChecking, setSessionError } = useAuthStore();
 
   useEffect(() => {
