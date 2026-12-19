@@ -4,17 +4,21 @@ type MarketRowProps = {
   symbol: string;
   lastPrice: string;
   priceChangePercent: string;
+  highPrice: string;
+  lowPrice: string;
 };
 
 export default function MarketRow({
   symbol,
   lastPrice,
   priceChangePercent,
+  highPrice,
+  lowPrice,
 }: MarketRowProps) {
   const change = Number(priceChangePercent);
 
   return (
-    <div className="grid grid-cols-3 px-4 py-3">
+    <div className="grid grid-cols-5 px-4 py-3">
       <span className="font-medium">{formatPair(symbol)}</span>
       <span className="text-right tabular-nums">{formatPrice(lastPrice)}</span>
       <span
@@ -23,6 +27,8 @@ export default function MarketRow({
         {change >= 0 ? "+" : ""}
         {change.toFixed(2)}%
       </span>
+      <span className="text-right tabular-nums">{formatPrice(highPrice)}</span>
+      <span className="text-right tabular-nums">{formatPrice(lowPrice)}</span>
     </div>
   );
 }

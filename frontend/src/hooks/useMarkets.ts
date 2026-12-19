@@ -5,6 +5,8 @@ export type Market = {
   symbol: string;
   lastPrice: string;
   priceChangePercent: string;
+  highPrice: string;
+  lowPrice: string;
 };
 
 async function fetchMarkets(symbols: string[]): Promise<Market[]> {

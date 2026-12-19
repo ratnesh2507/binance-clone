@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import MarketRow from "../components/MarketRow";
 import { useMarkets } from "../hooks/useMarkets";
 
@@ -16,6 +17,19 @@ const SYMBOLS = [
 
 export default function Stocks() {
   const { data: markets, isPending, error } = useMarkets(SYMBOLS);
+  const [search, setSearch] = useState("");
+
+  const visibleMarkets = useMemo(() => {
+    if (!markets) return [];
+    // Let "btc/usdt" match "BTCUSDT" too.
+    const query = search.trim().toUpperCase().replace("/", "");
+
+    return [...markets]
+      .filter((market) => market.symbol.includes(query))
+      .sort(
+        (a, b) => Number(b.priceChangePercent) - Number(a.priceChangePercent),
+      );
+  }, [markets, search]);
 
   return (
     <section className="panel">
@@ -24,26 +38,44 @@ export default function Stocks() {
         Live prices from Binance, updated every 10 seconds.
       </p>
 
-      <div className="mt-8 overflow-hidden rounded-lg border border-zinc-800">
-        <div className="grid grid-cols-3 bg-zinc-900 px-4 py-3 text-sm text-zinc-400">
-          <span>Pair</span>
-          <span className="text-right">Last price</span>
-          <span className="text-right">24h change</span>
-        </div>
+      <input
+        type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search pairs, e.g. BTC"
+        aria-label="Search pairs"
+        className="mt-6 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+      />
 
-        {isPending && (
-          <p className="px-4 py-6 text-zinc-400">Loading markets…</p>
-        )}
-        {error && (
-          <p role="alert" className="error px-4 py-6">
-            {error.message}
-          </p>
-        )}
+      <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-800">
+        <div className="min-w-160">
+          <div className="grid grid-cols-5 bg-zinc-900 px-4 py-3 text-sm text-zinc-400">
+            <span>Pair</span>
+            <span className="text-right">Last price</span>
+            <span className="text-right">24h change</span>
+            <span className="text-right">24h high</span>
+            <span className="text-right">24h low</span>
+          </div>
 
-        <div className="divide-y divide-zinc-800">
-          {markets?.map((market) => (
-            <MarketRow key={market.symbol} {...market} />
-          ))}
+          {isPending && (
+            <p className="px-4 py-6 text-zinc-400">Loading markets…</p>
+          )}
+          {error && (
+            <p role="alert" className="error px-4 py-6">
+              {error.message}
+            </p>
+          )}
+          {markets && visibleMarkets.length === 0 && (
+            <p className="px-4 py-6 text-zinc-400">
+              No pairs match “{search}”.
+            </p>
+          )}
+
+          <div className="divide-y divide-zinc-800">
+            {visibleMarkets.map((market) => (
+              <MarketRow key={market.symbol} {...market} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
