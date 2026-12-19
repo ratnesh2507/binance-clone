@@ -4,9 +4,9 @@ import { requireUser } from "../middleware/auth.middleware";
 
 const router = Router();
 
-router.post("/login", login);
-router.post("/signin", signup);
-router.post("/me", requireUser, me);
+router.post("/signup", signup);
+router.post("/signin", login);
+router.get("/me", requireUser, me);
 router.post("/logout", logout);
 
 export default router;
