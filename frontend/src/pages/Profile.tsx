@@ -1,8 +1,9 @@
+import { useAuthStore } from "../store/useAuthStore";
+
 export default function Profile() {
-  const user = {
-    username: "Student",
-    email: "student@example.com",
-  };
+  const user = useAuthStore((state) => state.user);
+
+  if (!user) return null;
 
   return (
     <section className="panel max-w-lg">
