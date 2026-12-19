@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
-import { api } from "../lib/api";
-import { useAuthStore } from "../store/useAuthStore";
+import { useSignin, useSignup } from "../hooks/useAuth";
+import { useSession } from "../hooks/useSession";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -9,35 +9,20 @@ type AuthFormProps = {
 
 export default function AuthForm({ mode }: AuthFormProps) {
   const isSignup = mode === "signup";
-  const { user, checking, setUser } = useAuthStore();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const { user, isPending } = useSession();
+  const signup = useSignup();
+  const signin = useSignin();
+  const auth = isSignup ? signup : signin;
   const location = useLocation();
 
   const destination = location.state?.from ?? "/profile";
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setLoading(true);
-    setError("");
-
-    const body = Object.fromEntries(new FormData(event.currentTarget));
-
-    try {
-      const { data } = await api.post(
-        isSignup ? "/auth/signup" : "/auth/signin",
-        body,
-      );
-      setUser(data.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    auth.mutate(new FormData(event.currentTarget));
   }
 
-  if (checking) return <p className="text-zinc-400">Checking session…</p>;
+  if (isPending) return <p className="text-zinc-400">Checking session…</p>;
   if (user) return <Navigate to={destination} replace />;
 
   return (
@@ -67,35 +52,28 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
         <label className="field">
           Password
-          <div className="relative">
-            <input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete={isSignup ? "new-password" : "current-password"}
-              minLength={8}
-              maxLength={72}
-              required
-              style={{ paddingRight: "4.5rem" }}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-pressed={showPassword}
-              className="absolute inset-y-0 right-3 text-sm text-zinc-400 hover:text-zinc-100"
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
-          </div>
+          <input
+            name="password"
+            type="password"
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            minLength={8}
+            maxLength={72}
+            required
+          />
         </label>
 
-        {error && (
+        {auth.isError && (
           <p role="alert" className="error">
-            {error}
+            {auth.error.message}
           </p>
         )}
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Please wait…" : isSignup ? "Create account" : "Log in"}
+        <button type="submit" className="btn-primary" disabled={auth.isPending}>
+          {auth.isPending
+            ? "Please wait…"
+            : isSignup
+              ? "Create account"
+              : "Log in"}
         </button>
       </form>
 

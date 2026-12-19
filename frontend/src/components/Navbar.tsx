@@ -1,28 +1,10 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
-import { api } from "../lib/api";
-import { useAuthStore } from "../store/useAuthStore";
+import { Link } from "react-router";
+import { useLogout } from "../hooks/useAuth";
+import { useSession } from "../hooks/useSession";
 
 export default function Navbar() {
-  const { user, checking, setUser } = useAuthStore();
-  const [error, setError] = useState("");
-  const [loggingOut, setLoggingOut] = useState(false);
-  const navigate = useNavigate();
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    setError("");
-
-    try {
-      await api.post("/auth/logout");
-      navigate("/", { replace: true });
-      setUser(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Logout failed.");
-    } finally {
-      setLoggingOut(false);
-    }
-  }
+  const { user, isPending } = useSession();
+  const logout = useLogout();
 
   return (
     <header className="border-b border-zinc-800">
@@ -31,25 +13,15 @@ export default function Navbar() {
           Exchange<span className="text-lime-300">.</span>
         </Link>
 
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            isActive ? "nav-link text-white" : "nav-link"
-          }
-        >
+        <Link to="/" className="nav-link">
           Home
-        </NavLink>
-        <NavLink
-          to="/stocks"
-          className={({ isActive }) =>
-            isActive ? "nav-link text-white" : "nav-link"
-          }
-        >
+        </Link>
+        <Link to="/stocks" className="nav-link">
           Stocks
-        </NavLink>
+        </Link>
 
         <div className="ml-auto flex flex-wrap items-center gap-4">
-          {checking ? (
+          {isPending ? (
             <span className="nav-link">Checking session…</span>
           ) : user ? (
             <>
@@ -58,10 +30,10 @@ export default function Navbar() {
               </Link>
               <button
                 className="btn-secondary"
-                onClick={handleLogout}
-                disabled={loggingOut}
+                onClick={() => logout.mutate()}
+                disabled={logout.isPending}
               >
-                {loggingOut ? "Logging out…" : "Logout"}
+                {logout.isPending ? "Logging out…" : "Logout"}
               </button>
             </>
           ) : (
@@ -77,9 +49,9 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {error && (
+      {logout.isError && (
         <p role="alert" className="shell error pb-3">
-          {error}
+          {logout.error.message}
         </p>
       )}
     </header>
