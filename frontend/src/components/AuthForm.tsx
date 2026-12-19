@@ -12,6 +12,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const { user, checking, setUser } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const location = useLocation();
 
   const destination = location.state?.from ?? "/profile";
@@ -66,14 +67,25 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
         <label className="field">
           Password
-          <input
-            name="password"
-            type="password"
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            minLength={8}
-            maxLength={72}
-            required
-          />
+          <div className="relative">
+            <input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              minLength={8}
+              maxLength={72}
+              required
+              style={{ paddingRight: "4.5rem" }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-3 text-sm text-zinc-400 hover:text-zinc-100"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
         </label>
 
         {error && (

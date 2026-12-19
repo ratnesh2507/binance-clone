@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import { api } from "../lib/api";
 import { useAuthStore } from "../store/useAuthStore";
 
@@ -31,12 +31,22 @@ export default function Navbar() {
           Exchange<span className="text-lime-300">.</span>
         </Link>
 
-        <Link to="/" className="nav-link">
+        <NavLink
+          to="/"
+          className={({ isActive }) =>
+            isActive ? "nav-link text-white" : "nav-link"
+          }
+        >
           Home
-        </Link>
-        <Link to="/stocks" className="nav-link">
+        </NavLink>
+        <NavLink
+          to="/stocks"
+          className={({ isActive }) =>
+            isActive ? "nav-link text-white" : "nav-link"
+          }
+        >
           Stocks
-        </Link>
+        </NavLink>
 
         <div className="ml-auto flex flex-wrap items-center gap-4">
           {checking ? (
